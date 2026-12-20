@@ -3,3 +3,32 @@
 - Part 3 (Helm): Explain the problems you encountered with the chart, how you addressed them, and how you validated your changes.
 - Part 4 (System Behavior): Share your thoughts on how this setup might behave under load or in failure scenarios, and what strategies could make it more resilient in the long term.
 - Part 5 (Approach & Tools): Outline the approach you took to complete the task, including any resources, tools, or methods that supported your work.
+
+
+# Part 1 API Service
+### Assumptions
+The following are assumed when creating the terraform_parse service.
+1. This will be used internally by other Engineer rather than a publicly available service.
+2. Initial endpoints would supports single resource, such as s3 bucket, vpc, etc. This would then be use as a building block to build more complicated endpoints that would build a number of resources.
+For example, an api gateway service/ecs service.
+
+### Design Decision.
+1. Language & Framework - Python & FastApi & Jinja
+    - Python - Chosen primarily due to familiarity of the language
+    - FastApi - Chosen for built-in validation via pydantic which can be useful for validating the input of terraform parse service
+    - jinja2 - Template engine to build the 
+
+2. Output - JSON - this gives us a lot of flexibility how we want to use the API later vs returning an actual file.
+    - Multi file ouput, we can set keys as filenames.
+    - Easier create test for the API endpoints.
+
+### Implementation Details
+
+
+# Part 2 Terraform
+
+# Part 3 (Helm)
+
+# Part 4 System Behavior
+
+# Part 5 Approach & Tools
