@@ -1,0 +1,20 @@
+resource "aws_s3_bucket" "{{ name }}" {
+  bucket = "{{ bucket }}"
+{%- if acl %}
+  acl = "{{ acl }}"
+{%- endif %}
+{%- if versioning %}
+
+  versioning {
+    enabled = {{ "true" if versioning else "false" }}
+  }
+{%- endif %}
+{%- if tags %}
+
+  tags = {
+{%- for key, value in tags.items() %}
+    {{ key }} = "{{ value }}"
+{%- endfor %}
+  }
+{%- endif %}
+}
