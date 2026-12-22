@@ -26,6 +26,31 @@ For example, an api gateway service/ecs service.
 
 
 # Part 2 Terraform
+### Issues found.
+1. Terraform was not set up to support multi environment.
+2. S3 still uses acl which is considered a legacy feature and is set to public-read. If we want to serve assets publicly, we can go use Cloudfront + S3
+3. Minor: Incorrect `node_group` in eks latest version.
+4. cluster_name output uses eks.cluster_id instead of eks.cluster_name.
+5. Incosistent Environment tag key.
+
+
+### Changes
+Note: Only the major changes are included below.
+1. To support multiple environment the following changes has been applied:
+   -  Moved: The eks resources to `module/eks` folder.
+   -  Exposed the EKS configuration through variable for us to be able to have a different configuration per environment.
+   -  Moved: s3 resource to `module/s3` folder
+   -  Added: Environment suffix to s3 name.
+   -  Added:  staging and production folders which reference the new eks module.
+2. Hardened the s3 resource:
+   - Removed: acl public-read.
+   - Added: aws_s3_bucket_public_access_block.
+   - Added: aws_s3_bucket_server_side_encryption_configuration.
+   - Added: aws_s3_bucket_versioning.
+3. Fixed: incorrect `node_group` input in the eks module.
+4. Fixed: incorrect cluster_name output.
+5. Fixed: Incosistent Environment tag key.
+
 
 # Part 3 (Helm)
 
