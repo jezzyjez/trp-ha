@@ -1,10 +1,3 @@
-- Part 1 (API Service): Describe how you implemented the `Terraform-Parse` service. Include the framework/language you chose, how the API works, and how it translates the payload into Terraform code.
-- Part 2 (Terraform): Describe the issues you found and how you approached improving them. Mention anything you think could still be enhanced.
-- Part 3 (Helm): Explain the problems you encountered with the chart, how you addressed them, and how you validated your changes.
-- Part 4 (System Behavior): Share your thoughts on how this setup might behave under load or in failure scenarios, and what strategies could make it more resilient in the long term.
-- Part 5 (Approach & Tools): Outline the approach you took to complete the task, including any resources, tools, or methods that supported your work.
-
-
 # Part 1 API Service
 ### Assumptions
 The following are assumed when creating the terraform_parse service.
@@ -53,7 +46,51 @@ Note: Only the major changes are included below.
 
 
 # Part 3 (Helm)
+### Issues Found
+1.  `backend-deployment.yaml` is malformed. it contains "\" at the beginning and everything is indented 4 spaces.
+2.  Missing `selector:` in `backend-deployment.yaml` and `frontend-deployment.yaml`.
+3.  Frontend service selector does not match Frontend Deployment.
+4.  Nothing is templated, so helm does not use the values.yaml
+5.  Backend is `hashicorp/http-echo` and not our service.
+
+### Changes
+1. Fixed: Issues 1-3 has been fixed
+2. Update: The templates so that `values.yaml` is properly used.
+3. Set the Backend service to use terrform-parse-service.
 
 # Part 4 System Behavior
+The terraform parse service is a stateless compute service which accepts a json, renders the HCL and return the results. 
+Considering my assumption that this service will be used internally by engineering, we expect low traffic from the service. 
+In case of failure, the blast radius is small and at worst case, nobody can generate new terraform configuration.
+
+if we want to make this service resilient we can do the following:
+
+1. Add cluster autoscaling to handle burst request.
+2. Proper Obeservability like Prometheus + Grafana.
+3. Use Canary/Blue-green deployment to avoid downtime when deploying new version of the service.
+
+
 
 # Part 5 Approach & Tools
+AI: claude code
+IDE/EDITOR: neovim + LSP for python/terraform.
+
+Part 1 API Service
+ -  Before creating the API service, since the problem did not mentione in how this service will be used, I added some assumption which became the basis of designing the API service.
+ -  Claude Usage:
+    - Code assistant. Probably around 40/60, 60 claude generated.
+    - Compare different 
+
+Part 2 Terraform.
+ - Familiarity with terraform made it easy to spot some of the issues in the terraform files. Neovim + terraform LSP also helps points errors in the terraform.
+ - Claude Usage:
+   - Use to generate some of the terraform file, for example the files under `terraform/production/*`.
+   - Review the final changes in case i missed anything.
+
+Part 3 Helm.
+  - Since I am not an expert with Helm and Kubernetes, I rely with claude to understand Helm templates and its issues.
+  - Changes made was made manually for me to fully understand them.
+
+
+Note: Using Claude code has been part of my workflow and I mostly pass the works that I am already familiar with and that I can review properly.
+For things I am unfamiliar with, I usually use Claude code as a learning or research tool.
