@@ -1,6 +1,5 @@
-replicaCount: 1
-
 frontend:
+  replicas: 2
   image:
     repository: nginx
     tag: latest
@@ -9,11 +8,13 @@ frontend:
     port: 80
 
 backend:
+  replicas: 1
   image:
-    repository: hashicorp/http-echo
-    tag: latest
+    repository: terraform-parse-service
+    tag: dev
+    pullPolicy: IfNotPresent
   service:
     type: ClusterIP
-    port: 8080
+    port: 8000
 
 resources: {}
