@@ -7,12 +7,12 @@ spec:
     apiVersion: apps/v1
     kind: Deployment
     name: backend
-  minReplicas: 1
-  maxReplicas: 5
+  minReplicas: {{ .Values.backend.autoscaling.minReplicas}}
+  maxReplicas: {{ .Values.backend.autoscaling.maxReplicas}}
   metrics:
     - type: Resource
       resource:
         name: cpu
         target:
           type: Utilization
-          averageUtilization: 50
+          averageUtilization: {{ .Values.backend.autoscaling.targetCPUUtilizationPercentage }}
