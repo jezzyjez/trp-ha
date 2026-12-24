@@ -1,0 +1,19 @@
+# Production overrides, layered on top of values.yaml.
+# Deploy:
+#   helm upgrade --install tps-prod . -f values-production.yaml -n production
+# Image tag is injected per release, e.g. --set backend.image.tag=$GIT_SHA
+
+frontend:
+  replicas: 3
+
+backend:
+  autoscaling:
+    minReplicas: 3
+    maxReplicas: 10
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: "2"
+      memory: 1Gi

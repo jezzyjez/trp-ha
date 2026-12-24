@@ -8,7 +8,10 @@ frontend:
     port: 80
 
 backend:
-  replicas: 1
+  autoscaling:
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 50
   image:
     repository: terraform-parse-service
     tag: dev
@@ -16,5 +19,10 @@ backend:
   service:
     type: ClusterIP
     port: 8000
-
-resources: {}
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi

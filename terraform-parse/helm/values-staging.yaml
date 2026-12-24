@@ -1,0 +1,13 @@
+# Staging overrides, layered on top of values.yaml.
+# Deploy:
+#   helm upgrade --install tps-staging . -f values-staging.yaml -n staging
+# Image tag is injected per release, e.g. --set backend.image.tag=$GIT_SHA
+
+frontend:
+  replicas: 1
+
+backend:
+  autoscaling:
+    minReplicas: 1
+    maxReplicas: 3
+  # Base resources (100m/128Mi req, 500m/256Mi lim) are fine for staging.
