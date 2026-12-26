@@ -60,13 +60,13 @@ Note: Only the major changes are included below.
 
 # Part 4 System Behavior
 The terraform parse service is a stateless compute service which accepts a json, renders the HCL and return the results. 
-Considering my assumption that this service will be used internally by engineering, we expect low traffic from the service. 
-In case of failure, the blast radius is small and at worst case, nobody can generate new terraform configuration.
+Considering my assumption that this service will be used internally by engineering, we expect low traffic from the service and in case of failure,
+the blast radius should be small and at worst case, nobody can generate new terraform configuration.
 
 if we want to make this service resilient we can do the following:
 
 1. Add cluster autoscaling to handle burst request.
-2. Proper Obeservability like Prometheus + Grafana.
+2. Proper Obeservability like Prometheus + Grafana properly monitor our service.
 3. Use Canary/Blue-green deployment to avoid downtime when deploying new version of the service.
 
 
@@ -76,21 +76,17 @@ AI: claude code
 IDE/EDITOR: neovim + LSP for python/terraform.
 
 Part 1 API Service
- -  Before creating the API service, since the problem did not mentione in how this service will be used, I added some assumption which became the basis of designing the API service.
+ -  Before designing the service, made some assumptions(listed above) and designed the service around this assumptions.
  -  Claude Usage:
-    - Code assistant. Probably around 40/60, 60 claude generated.
-    - Compare different 
+    - Used as code assistant. Mainly used for creating the initial project structure and generating tests.
+    - Compare different design and approachs and gives the pros and cons for each design.
 
 Part 2 Terraform.
- - Familiarity with terraform made it easy to spot some of the issues in the terraform files. Neovim + terraform LSP also helps points errors in the terraform.
+ - Familiarity with terraform made it easy to spot some of the issues in the terraform files. Neovim + terraform LSP also helps points errors in the terraform files.
  - Claude Usage:
-   - Use to generate some of the terraform file, for example the files under `terraform/production/*`.
-   - Review the final changes in case i missed anything.
+   - Used to generate some of the terraform file, for example the files under `terraform/production/*`.
+   - Used to review the final changes, in case I missed anything.
 
 Part 3 Helm.
   - Since I am not an expert with Helm and Kubernetes, I rely with claude to understand Helm templates and its issues.
-  - Changes made was made manually for me to fully understand them.
-
-
-Note: Using Claude code has been part of my workflow and I mostly pass the works that I am already familiar with and that I can review properly.
-For things I am unfamiliar with, I usually use Claude code as a learning or research tool.
+  - The issues found were fixed 1 by 1 for me to fully understand them.

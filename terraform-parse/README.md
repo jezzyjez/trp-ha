@@ -1,49 +1,62 @@
-<div align="center">
-   <img src="/img/logo.svg?raw=true" width=600 style="background-color:white;">
-</div>
+## Terraform-Parse Service Build, Test & Run
 
-# SRE Technical Take-Home Assignment : Terraform-Parse (Terraform + Helm)
+The service lives in [`terraform_parse_service/`](terraform_parse_service/). It is a
+[FastAPI] app that renders an API request into Terraform HCL. Dependencies are managed using `uv`
 
-Welcome to the Tripla SRE take-home assignment! 🧑‍💻 This exercise is designed to simulate a real-world scenario where you'll tackle challenges across infrastructure, platform engineering, and automation.
+### Prerequisites
+- Python 3.11+
+- uv
+- Docker (optional — only for the container build)
 
-⚠️ **Before you begin**, please review the main [FAQ](/README.md#frequently-asked-questions). It contains important information, **including our specific guidelines on how to submit your solution.**
+### Install & run locally
+```bash
+cd terraform_parse_service
+uv sync                                 # install deps from uv.lock
+uv run uvicorn app.main:app --reload    # http://127.0.0.1:8000
+```
 
-## Repo structure
-- `terraform/` : Terraform code (intentionally imperfect) for an EKS cluster and an S3 bucket .
-- `helm/` : A Helm chart (intentionally buggy) that deploys an API service .
+### Test
+```bash
+cd terraform_parse_service
+uv run pytest -q
+```
 
-## Candidate Tasks
-### Create `Terraform-Parse` Service
-1. Please Create a backend service to render an API request into terraform file
-   (You can use any language/framework you’re comfortable with (e.g., Python/Flask, Node/Express, Go/Fiber). Keep it minimal.)
-2. Service needs to receive rest api request (`POST` method) with certain payload.
-    ```
-    {
-    "payload":{
-        "properties":{
-            "aws-region":"eu-west-1",
-            "acl":"private",
-            "bucket-name": "tripla-bucket"
-        }
-    }
-    }
-    ```
-3. Parse this payload and and programmatically generate a valid Terraform configuration file (.tf) for S3 bucket creation. Resources created should at least include:
-    - provider
-    - aws_s3_bucket
-    - aws_s3_bucket_acl
-4. Please put your code to folder `terraform_parse_service`
+### Build & run with Docker
+```bash
+cd terraform_parse_service
+docker build -t terraform-parse-service:dev .
+docker run --rm -p 8000:8000 terraform-parse-service:dev
+```
 
-### Infrastructure (Terraform)
-5. You have provided a set of Terraform code to create an EKS. Please review the code, identify issues or design flaws.
-6. Adjust or refactor be safe and maintainable for multiple environments.
+### Using the API
+Interactive docs (Swagger UI): http://127.0.0.1:8000/docs
 
-### Platform (Kubernetes + Helm)
-7. You are provided a set of Helm code. Please review and deploy `Terraform-Parse` service into a Kubernetes cluster using the provided Helm setup (local kind/minikube is fine).
-8. Debug and fix if you find services don't route properly.
-9. Improve other aspects as you see fit.
+Health check:
+```bash
+curl -s localhost:8000/healthz          # {"status":"ok"}
+```
 
-## Minimum Deliverables
-1.  A link to your Git repository containing the complete solution.
-2.  Clear instructions in the `README.md` on how to build, test, and run your service.
-3. `NOTES.md` with explanations for API service creation, Terraform fixes, Helm fixes, multi-env thoughts, and any AI usage.
+Generate an S3 bucket `.tf` (pipe through `jq -r` to unescape the HCL):
+```bash
+curl -s -X POST localhost:8000/v1/resources/s3_bucket \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"assets","bucket":"tripla-bucket","acl":"private"}' \
+| jq -r '.files["assets.tf"]'
+```
+
+Request fields:
+
+| field | type | required | default | notes |
+|---|---|---|---|---|
+| `name` | string | yes | — | Terraform local resource name; also the output filename |
+| `bucket` | string | yes | — | S3 bucket name |
+| `acl` | string | no | `null` | e.g. `private` |
+| `versioning` | bool | no | `false` | enable bucket versioning |
+| `tags` | object | no | `null` | key/value tags |
+
+Response envelope:
+```json
+{
+  "files": { "assets.tf": "resource \"aws_s3_bucket\" \"assets\" { ... }" },
+}
+```
