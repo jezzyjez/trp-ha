@@ -1,8 +1,5 @@
 resource "aws_s3_bucket" "{{ name }}" {
   bucket = "{{ bucket }}"
-{%- if acl %}
-  acl = "{{ acl }}"
-{%- endif %}
 {%- if versioning %}
 
   versioning {
@@ -18,3 +15,22 @@ resource "aws_s3_bucket" "{{ name }}" {
   }
 {%- endif %}
 }
+{%- if acl %}
+
+# ACL is a separate resource in AWS provider v4+. Ownership controls must allow
+# ACLs (new buckets default to BucketOwnerEnforced, which disables them).
+resource "aws_s3_bucket_ownership_controls" "{{ name }}" {
+  bucket = aws_s3_bucket.{{ name }}.id
+
+  rule {
+    object_ownership = "BucketOwnerPreferred"
+  }
+}
+
+resource "aws_s3_bucket_acl" "{{ name }}" {
+  depends_on = [aws_s3_bucket_ownership_controls.{{ name }}]
+
+  bucket = aws_s3_bucket.{{ name }}.id
+  acl    = "{{ acl }}"
+}
+{%- endif %}

@@ -5,7 +5,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from pydantic import BaseModel
 
-from app.schemas import S3BucketRequest
+from app.schemas import S3BucketRequest, PrivateS3BucketRequest
 
 TEMPLATE_DIR = Path(__file__).parent / "terraform_templates"
 
@@ -32,6 +32,16 @@ class BaseGenerator:
 class S3BucketGenerator(BaseGenerator):
     template_name = "s3_bucket.tf.j2"
 
+
+class PrivateS3BucketGenerator(BaseGenerator):
+    template_name = "private_s3_bucket.tf.j2"
+
+
 def generate_s3_bucket_hcl(req: S3BucketRequest) -> str:
     """Translate an S3 request into an aws_s3_bucket HCL block."""
     return S3BucketGenerator().render(req)
+
+
+def generate_private_s3_bucket_hcl(req: PrivateS3BucketRequest) -> str:
+    """Translate a request into a hardened (private) aws_s3_bucket + controls."""
+    return PrivateS3BucketGenerator().render(req)

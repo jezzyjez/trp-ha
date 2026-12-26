@@ -19,3 +19,13 @@ class GenerateResponse(BaseModel):
     files: dict[str, str] = Field(default_factory=dict)
     warnings: list[str] = Field(default_factory=list)
     metadata: dict[str, object] = Field(default_factory=dict)
+
+class PrivateS3BucketRequest(BaseModel):
+    """Input for a hardened (private) S3 bucket: public access blocked,
+    ACL private, and encryption at rest."""
+
+    name: str = Field(..., description="Local Terraform resource name")
+    bucket: str = Field(..., description="S3 bucket name")
+    versioning: bool = Field(default=False, description="Enable bucket versioning")
+    encryption: bool = Field(default=True, description="Enable encryption at rest (SSE-S3)")
+    tags: dict[str, str] | None = Field(default=None, description="Resource tags")
