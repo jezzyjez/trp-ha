@@ -29,12 +29,21 @@ class BaseGenerator:
         return render_template(self.template_name, req.model_dump())
 
 
+class ConfigGenerator(BaseGenerator):
+    template_name = "config.tf.j2"
+
+
 class S3BucketGenerator(BaseGenerator):
     template_name = "s3_bucket.tf.j2"
 
 
 class PrivateS3BucketGenerator(BaseGenerator):
     template_name = "private_s3_bucket.tf.j2"
+
+
+def generate_config_hcl(req: BaseModel) -> str:
+    """Render the terraform{} + provider block (config.tf)."""
+    return ConfigGenerator().render(req)
 
 
 def generate_s3_bucket_hcl(req: S3BucketRequest) -> str:

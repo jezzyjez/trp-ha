@@ -15,11 +15,15 @@ def healthz() -> dict[str, str]:
 
 @app.post("/v1/resources/s3_bucket", response_model=GenerateResponse)
 def generate_s3_bucket(req: S3BucketRequest) -> GenerateResponse:
-    hcl = generator.generate_s3_bucket_hcl(req)
-    return GenerateResponse(files={f"{req.name}.tf": hcl})
+    return GenerateResponse(files={
+        "config.tf": generator.generate_config_hcl(req),
+        f"{req.name}.tf": generator.generate_s3_bucket_hcl(req),
+    })
 
 
 @app.post("/v1/component/private_s3_bucket", response_model=GenerateResponse)
 def generate_private_s3_bucket(req: PrivateS3BucketRequest) -> GenerateResponse:
-    hcl = generator.generate_private_s3_bucket_hcl(req)
-    return GenerateResponse(files={f"{req.name}.tf": hcl})
+    return GenerateResponse(files={
+        "config.tf": generator.generate_config_hcl(req),
+        f"{req.name}.tf": generator.generate_private_s3_bucket_hcl(req),
+    })

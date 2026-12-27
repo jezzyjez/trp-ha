@@ -8,6 +8,7 @@ class S3BucketRequest(BaseModel):
 
     name: str = Field(..., description="Local Terraform resource name")
     bucket: str = Field(..., description="S3 bucket name")
+    aws_region: str = Field(default="ap-northeast-1", description="AWS region for the provider")
     acl: str | None = Field(default=None, description="Canned ACL, e.g. private")
     versioning: bool = Field(default=False, description="Enable bucket versioning")
     tags: dict[str, str] | None = Field(default=None, description="Resource tags")
@@ -26,6 +27,7 @@ class PrivateS3BucketRequest(BaseModel):
 
     name: str = Field(..., description="Local Terraform resource name")
     bucket: str = Field(..., description="S3 bucket name")
+    aws_region: str = Field(default="ap-northeast-1", description="AWS region for the provider")
     versioning: bool = Field(default=False, description="Enable bucket versioning")
     encryption: bool = Field(default=True, description="Enable encryption at rest (SSE-S3)")
     tags: dict[str, str] | None = Field(default=None, description="Resource tags")
