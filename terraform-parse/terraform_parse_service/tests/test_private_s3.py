@@ -13,7 +13,7 @@ def test_private_s3_missing_required_field_is_rejected():
 def test_private_s3_generates_hardened_bucket():
     resp = client.post(
         "/v1/component/private_s3_bucket",
-        json={"name": "assets", "bucket": "tripla-bucket"},
+        json={"name": "assets", "bucket_name": "tripla-bucket"},
     )
     assert resp.status_code == 200
 

@@ -7,7 +7,7 @@ class S3BucketRequest(BaseModel):
     """Input for generating an aws_s3_bucket resource."""
 
     name: str = Field(..., description="Local Terraform resource name")
-    bucket: str = Field(..., description="S3 bucket name")
+    bucket_name: str = Field(..., description="S3 bucket name")
     aws_region: str = Field(default="ap-northeast-1", description="AWS region for the provider")
     acl: str | None = Field(default=None, description="Canned ACL, e.g. private")
     versioning: bool = Field(default=False, description="Enable bucket versioning")
@@ -26,7 +26,7 @@ class PrivateS3BucketRequest(BaseModel):
     ACL private, and encryption at rest."""
 
     name: str = Field(..., description="Local Terraform resource name")
-    bucket: str = Field(..., description="S3 bucket name")
+    bucket_name: str = Field(..., description="S3 bucket name")
     aws_region: str = Field(default="ap-northeast-1", description="AWS region for the provider")
     versioning: bool = Field(default=False, description="Enable bucket versioning")
     encryption: bool = Field(default=True, description="Enable encryption at rest (SSE-S3)")

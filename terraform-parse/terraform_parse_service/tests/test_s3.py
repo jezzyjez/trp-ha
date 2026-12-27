@@ -19,7 +19,7 @@ def test_s3_missing_required_field_is_rejected():
 def test_s3_always_returns_config_with_provider():
     resp = client.post(
         "/v1/resources/s3_bucket",
-        json={"name": "assets", "bucket": "tripla-bucket", "aws_region": "eu-west-1"},
+        json={"name": "assets", "bucket_name": "tripla-bucket", "aws_region": "eu-west-1"},
     )
     assert resp.status_code == 200
 
@@ -32,7 +32,7 @@ def test_s3_always_returns_config_with_provider():
 def test_s3_generates_bucket():
     resp = client.post(
         "/v1/resources/s3_bucket",
-        json={"name": "assets", "bucket": "tripla-static-assets"},
+        json={"name": "assets", "bucket_name": "tripla-static-assets"},
     )
     assert resp.status_code == 200
 
