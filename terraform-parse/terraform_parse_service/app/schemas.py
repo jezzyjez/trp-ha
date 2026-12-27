@@ -1,9 +1,14 @@
 """Request/response schemas for the Terraform-Parse API."""
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
-class S3BucketRequest(BaseModel):
+class StrictRequest(BaseModel):
+    """Base for request models: reject unknown fields so typos fail fast"""
+    model_config = ConfigDict(extra="forbid")
+
+
+class S3BucketRequest(StrictRequest):
     """Input for generating an aws_s3_bucket resource."""
 
     name: str = Field(..., description="Local Terraform resource name")
@@ -21,7 +26,7 @@ class GenerateResponse(BaseModel):
     warnings: list[str] = Field(default_factory=list)
     metadata: dict[str, object] = Field(default_factory=dict)
 
-class PrivateS3BucketRequest(BaseModel):
+class PrivateS3BucketRequest(StrictRequest):
     """Input for a hardened (private) S3 bucket: public access blocked,
     ACL private, and encryption at rest."""
 

@@ -41,3 +41,11 @@ def test_s3_generates_bucket():
     hcl = "\n".join(body["files"].values())
     assert 'resource "aws_s3_bucket" "assets"' in hcl
     assert "tripla-static-assets" in hcl
+
+
+def test_s3_rejects_unknown_field():
+    resp = client.post(
+        "/v1/resources/s3_bucket",
+        json={"name": "assets", "bucket_name": "tripla-bucket", "aws_regon": "eu-west-1"},
+    )
+    assert resp.status_code == 422
