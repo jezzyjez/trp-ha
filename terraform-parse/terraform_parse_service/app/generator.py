@@ -2,10 +2,23 @@
 
 from pathlib import Path
 
+import hcl2
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from pydantic import BaseModel
 
 from app.schemas import S3BucketRequest, PrivateS3BucketRequest
+
+
+class HCLValidationError(Exception):
+    """Raised when generated HCL fails to parse as valid Terraform syntax."""
+
+
+def validate_hcl(filename: str, hcl: str) -> None:
+    """Validate the generated hcl file using python-hcl2. The validation is syntax level only."""
+    try:
+        hcl2.loads(hcl)
+    except Exception as exc:
+        raise HCLValidationError(f"{filename}: {exc}") from exc
 
 TEMPLATE_DIR = Path(__file__).parent / "terraform_templates"
 
